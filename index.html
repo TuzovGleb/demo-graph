@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Expertum Patronum — прототип</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23070b14'/%3E%3Ccircle cx='16' cy='11' r='4' fill='%233ddc97'/%3E%3Ccircle cx='9' cy='22' r='3' fill='%235b8cff'/%3E%3Ccircle cx='23' cy='22' r='3' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-caption">
+    <div class="stage-logo">Expertum&nbsp;Patronum</div>
+    <div class="stage-sub">прототип ядра · граф валидированной экспертизы Futurecrew</div>
+    <div class="stage-hint">
+      <span class="k">тап</span> по узлу — карточка · <span class="k">колесо</span> — зум · <span class="k">тянуть</span> — сдвиг
+    </div>
+  </div>
+
+  <div class="phone">
+    <div class="phone-notch"></div>
+    <div class="phone-screen" id="app">
+
+      <!-- ============ ОНБОРДИНГ ============ -->
+      <section class="screen" id="screen-onboarding" hidden>
+        <div class="ob-progress"><i class="on"></i><i></i><i></i></div>
+
+        <div class="ob-step" data-step="0">
+          <div class="ob-head">
+            <h1>Привет 👋</h1>
+            <p>Заполнение профиля занимает <b>30 секунд</b>. Дальше ExPa сам подскажет, кого спросить.</p>
+          </div>
+          <label class="field">
+            <span>Как вас зовут</span>
+            <input type="text" id="ob-name" placeholder="Имя Фамилия" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Подразделение</span>
+            <select id="ob-dept"></select>
+          </label>
+          <div class="ob-foot">
+            <button class="btn btn-primary" id="ob-next-0">Дальше</button>
+            <button class="btn btn-ghost" id="ob-skip">Пропустить, я просто смотрю</button>
+          </div>
+        </div>
+
+        <div class="ob-step" data-step="1" hidden>
+          <div class="ob-head">
+            <h1>Что вы умеете</h1>
+            <p>Не печатайте — <b>тапайте</b>. Подобрали под ваше подразделение.</p>
+          </div>
+          <div class="chips" id="ob-skill-chips"></div>
+          <div class="ob-note" id="ob-skill-note">Выбрано: 0</div>
+          <div class="ob-foot">
+            <button class="btn btn-primary" id="ob-next-1">Дальше</button>
+            <button class="btn btn-ghost" id="ob-back-1">Назад</button>
+          </div>
+        </div>
+
+        <div class="ob-step" data-step="2" hidden>
+          <div class="ob-head">
+            <h1>Насколько уверенно?</h1>
+            <p>1 — «слышал про такое». 100 — «я бог Python, а если не знаю — знаю, где искать».</p>
+          </div>
+          <div class="lvl-list" id="ob-levels"></div>
+          <div class="ob-foot">
+            <button class="btn btn-primary" id="ob-done">Готово — открыть граф</button>
+            <button class="btn btn-ghost" id="ob-back-2">Назад</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ГРАФ ============ -->
+      <section class="screen" id="screen-graph" hidden>
+        <header class="topbar">
+          <div class="brand">
+            <span class="brand-mark">ExPa</span>
+            <span class="demo-badge" title="Люди и навыки сгенерированы, совпадения случайны">демо-данные</span>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-btn" id="btn-tour" title="Тур по демо">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-demo" title="Настройки демо">
+              <svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7zm7.4-2.6l1.8-1.4-1.9-3.3-2.2.8a7.8 7.8 0 0 0-1.8-1L14.9 5h-3.8l-.4 2.3c-.6.2-1.2.6-1.8 1l-2.2-.8L4.8 10.8l1.8 1.4a7.6 7.6 0 0 0 0 2.1l-1.8 1.4 1.9 3.3 2.2-.8c.6.4 1.2.7 1.8 1l.4 2.3h3.8l.4-2.3c.6-.2 1.2-.6 1.8-1l2.2.8 1.9-3.3-1.8-1.4c.1-.7.1-1.4 0-2.1z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <nav class="tabs" id="mode-tabs">
+          <button class="tab is-active" data-mode="team">Команда</button>
+          <button class="tab" data-mode="product">Продукт</button>
+          <button class="tab" data-mode="expertise">Экспертиза</button>
+        </nav>
+
+        <div class="controls">
+          <div class="search">
+            <svg class="search-ico" viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 0 3.9 10.5l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg>
+            <input type="text" id="search-input" placeholder="криптографи…" autocomplete="off" spellcheck="false">
+            <button class="search-clear" id="search-clear" hidden aria-label="Очистить">✕</button>
+            <div class="suggest" id="search-suggest" hidden></div>
+          </div>
+
+          <div class="filters">
+            <div class="slider-wrap">
+              <label for="level-slider">уровень от <b id="level-val">1</b></label>
+              <input type="range" id="level-slider" min="1" max="100" value="1">
+            </div>
+            <button class="pill" id="toggle-reachable" aria-pressed="false">
+              <span class="dot"></span> только доступные
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="graph-canvas"></canvas>
+
+          <div class="counter" id="counter"></div>
+
+          <div class="legend" id="legend">
+            <div class="lg-items">
+              <span><i class="lg-node lg-self"></i>самооценка</span>
+              <span><i class="lg-node lg-conf"></i>подтверждён</span>
+              <span><i class="lg-node lg-many"></i>подтверждён многими</span>
+            </div>
+            <div class="lg-note">размер узла = вес <b>подтверждённой</b> экспертизы, а не самооценки</div>
+          </div>
+
+          <div class="empty-hint" id="empty-hint" hidden>
+            <b>Никого не нашлось</b>
+            <span>Попробуйте снизить уровень или другой навык</span>
+          </div>
+        </div>
+
+        <nav class="bottomnav">
+          <button class="bn is-active" data-screen="graph">
+            <svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="18" cy="7" r="2.6"/><circle cx="12" cy="17" r="2.6"/><path d="M7.6 8.6l3 6.2M16.4 8.6l-3 6.2M8.6 7h6.8" stroke-width="1.4" fill="none" stroke="currentColor"/></svg>
+            <span>Граф</span>
+          </button>
+          <button class="bn" data-screen="profile">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.7-4 3.8-6 7.5-6s6.8 2 7.5 6z"/></svg>
+            <span>Профиль</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- ============ ПРОФИЛЬ ============ -->
+      <section class="screen" id="screen-profile" hidden>
+        <header class="topbar">
+          <div class="brand"><span class="brand-mark">Мой профиль</span></div>
+        </header>
+
+        <div class="scroll" id="profile-scroll">
+          <div class="pf-hero">
+            <div class="pf-avatar" id="pf-avatar"></div>
+            <div class="pf-id">
+              <input type="text" id="pf-name" class="pf-name" placeholder="Имя Фамилия">
+              <select id="pf-dept" class="pf-dept"></select>
+            </div>
+          </div>
+
+          <div class="pf-status-row" id="pf-status-row"></div>
+
+          <div class="block">
+            <div class="block-head">
+              <h2>Компетенции</h2>
+              <span class="block-count" id="pf-skills-count"></span>
+            </div>
+            <div class="adder">
+              <input type="text" id="skill-input" placeholder="Начните печатать навык…" autocomplete="off">
+              <div class="suggest" id="skill-suggest" hidden></div>
+            </div>
+            <div class="merge-note" id="merge-note" hidden></div>
+            <div class="lvl-list" id="pf-skills"></div>
+          </div>
+
+          <div class="block">
+            <div class="block-head"><h2>Хобби</h2></div>
+            <div class="adder">
+              <input type="text" id="hobby-input" placeholder="Теннис, виноделие, батут…" autocomplete="off">
+              <div class="suggest" id="hobby-suggest" hidden></div>
+            </div>
+            <div class="lvl-list" id="pf-hobbies"></div>
+          </div>
+
+          <div class="block block-muted">
+            <div class="block-head"><h2>В следующей версии</h2></div>
+            <div class="soon-grid">
+              <div class="soon">Ping и ответы</div>
+              <div class="soon">Спасибо и подарки</div>
+              <div class="soon">Таймкоин</div>
+              <div class="soon">Книги и курсы</div>
+              <div class="soon">Статусы и чек-ины</div>
+              <div class="soon">HR / CEO-аналитика</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="bottomnav">
+          <button class="bn" data-screen="graph">
+            <svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="18" cy="7" r="2.6"/><circle cx="12" cy="17" r="2.6"/><path d="M7.6 8.6l3 6.2M16.4 8.6l-3 6.2M8.6 7h6.8" stroke-width="1.4" fill="none" stroke="currentColor"/></svg>
+            <span>Граф</span>
+          </button>
+          <button class="bn is-active" data-screen="profile">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.7-4 3.8-6 7.5-6s6.8 2 7.5 6z"/></svg>
+            <span>Профиль</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- ============ КАРТОЧКА ЧЕЛОВЕКА ============ -->
+      <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+      <div class="sheet" id="sheet-person" hidden>
+        <div class="sheet-grab"></div>
+        <div class="sheet-scroll" id="sheet-body"></div>
+      </div>
+
+      <!-- ============ ДЕМО-ПАНЕЛЬ ============ -->
+      <div class="sheet-backdrop" id="demo-backdrop" hidden></div>
+      <div class="sheet sheet-sm" id="panel-demo" hidden>
+        <div class="sheet-grab"></div>
+        <div class="sheet-scroll">
+          <h2 class="sheet-title">Настройки демо</h2>
+          <p class="sheet-note">Все люди, навыки и подтверждения сгенерированы. Данные детерминированы — граф одинаков при каждой загрузке.</p>
+
+          <div class="seg-label">Размер компании</div>
+          <div class="seg" id="seg-size">
+            <button data-n="60">60</button>
+            <button data-n="150" class="is-active">150</button>
+            <button data-n="400">400</button>
+          </div>
+
+          <div class="stat-grid" id="demo-stats"></div>
+
+          <button class="btn btn-ghost full" id="btn-reseed">Перегенерировать людей</button>
+          <button class="btn btn-ghost full" id="btn-reset">Сбросить мой профиль и пройти онбординг</button>
+          <div class="fps" id="fps"></div>
+        </div>
+      </div>
+
+      <!-- ============ ТУР ============ -->
+      <div class="tour" id="tour" hidden>
+        <div class="tour-card">
+          <div class="tour-step" id="tour-step"></div>
+          <div class="tour-title" id="tour-title"></div>
+          <div class="tour-text" id="tour-text"></div>
+          <div class="tour-foot">
+            <button class="btn btn-ghost sm" id="tour-exit">Выйти</button>
+            <button class="btn btn-primary sm" id="tour-next">Дальше</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" hidden></div>
+
+    </div>
+  </div>
+</div>
+
+<script src="vendor/d3-dispatch.min.js"></script>
+<script src="vendor/d3-timer.min.js"></script>
+<script src="vendor/d3-quadtree.min.js"></script>
+<script src="vendor/d3-binarytree.min.js"></script>
+<script src="vendor/d3-force.min.js"></script>
+
+<script src="js/rng.js"></script>
+<script src="js/taxonomy.js"></script>
+<script src="js/skills.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/layouts.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/tour.js"></script>
+<script>ExPa.boot();</script>
+</body>
+</html>
