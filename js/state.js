@@ -94,6 +94,7 @@
         return { name: s.name, group: s.group || 'custom', level: s.level, confirmedBy: [] };
       }).sort(function (a, b) { return b.level - a.level; }),
       hobbies: (me.hobbies || []).slice(),
+      reads: (me.reads || []).slice(),
       status: me.status || 'free',
       motto: me.motto || 'Только что появился в ExPa',
       hometown: '',

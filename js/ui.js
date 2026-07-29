@@ -228,12 +228,26 @@
     el('sheet-person').hidden = false;
     el('sheet-backdrop').hidden = false;
 
-    var ping = el('sheet-body').querySelector('[data-act=ping]');
+    var body = el('sheet-body');
+
+    var ping = body.querySelector('[data-act=ping]');
     if (ping) ping.addEventListener('click', function () {
       toast('Ping уйдёт в <b>следующей версии</b> — вместе с ответом и подтверждением навыка в один тап');
     });
-    var goto = el('sheet-body').querySelector('[data-act=locate]');
+    var goto = body.querySelector('[data-act=locate]');
     if (goto) goto.addEventListener('click', function () { X.Graph.focus(p.id, 1.9); });
+
+    Array.prototype.forEach.call(body.querySelectorAll('.pc-tab'), function (t) {
+      t.addEventListener('click', function () {
+        if (t.classList.contains('is-active')) return;
+        body.querySelector('.pc-tab.is-active').classList.remove('is-active');
+        t.classList.add('is-active');
+        Array.prototype.forEach.call(body.querySelectorAll('.pc-pane'), function (pane) {
+          pane.hidden = pane.dataset.pane !== t.dataset.tab;
+        });
+        body.scrollTop = 0;
+      });
+    });
   }
   U.openPerson = openPerson;
 
@@ -309,16 +323,73 @@
       products +
     '</div>' +
 
-    '<div class="pc-section">' +
-      '<h3>Компетенции</h3>' + (skills || '<div class="sk-conf">пока пусто</div>') +
+    '<div class="pc-tabs">' +
+      '<button class="pc-tab is-active" data-tab="skills">Экспертиза</button>' +
+      '<button class="pc-tab" data-tab="reads">Читает и советует</button>' +
     '</div>' +
 
-    (hobbies ? '<div class="pc-section"><h3>Хобби</h3><div class="tag-row">' + hobbies + '</div></div>' : '') +
+    '<div class="pc-pane" data-pane="skills">' +
+      '<div class="pc-section">' +
+        '<h3>Компетенции</h3>' + (skills || '<div class="sk-conf">пока пусто</div>') +
+      '</div>' +
+      (hobbies ? '<div class="pc-section"><h3>Хобби</h3><div class="tag-row">' + hobbies + '</div></div>' : '') +
+    '</div>' +
+
+    '<div class="pc-pane" data-pane="reads" hidden>' + readingPane(p) + '</div>' +
 
     '<div class="pc-actions">' +
       '<button class="btn btn-primary" data-act="ping">Ping — спросить</button>' +
       '<button class="btn btn-ghost" data-act="locate">На графе</button>' +
     '</div>';
+  }
+
+  /**
+   * Что человек читает по своим темам.
+   * Смысл из доки: посмотреть, что эксперт считает полезным, не отнимая его время
+   * вопросом «что почитать». Поэтому источники сгруппированы по типу и помечены темой.
+   */
+  function readIcon(meta) {
+    return '<div class="rd-ico" style="color:' + meta.color + '">' +
+           '<svg viewBox="0 0 24 24"><path d="' + meta.path + '"/></svg></div>';
+  }
+
+  function readingPane(p) {
+    var reads = p.reads || [];
+    if (!reads.length) {
+      return '<div class="pc-empty">' +
+        '<b>Список пока пуст</b>' +
+        '<span>' + (p.isMe
+          ? 'Заполните его в профиле — коллеги увидят, что вы советуете по своим темам'
+          : 'Человек ещё не отметил, что читает по своим темам') + '</span></div>';
+    }
+
+    var byKind = {};
+    reads.forEach(function (r) { (byKind[r.kind] = byKind[r.kind] || []).push(r); });
+
+    var html = '<div class="pc-lead">Что считает полезным по своей теме — можно посмотреть, ' +
+               'не отвлекая вопросом «что почитать».</div>';
+
+    X.READING_ORDER.forEach(function (kind) {
+      var list = byKind[kind];
+      if (!list || !list.length) return;
+      var meta = X.READING_KINDS[kind];
+
+      html += '<div class="pc-section"><h3>' + esc(meta.label) + '</h3>' +
+        list.map(function (r) {
+          return '<div class="rd">' +
+            readIcon(meta) +
+            '<div class="rd-body">' +
+              '<div class="rd-title">' + esc(r.title) + '</div>' +
+              '<div class="rd-by">' + esc(r.by || '') +
+                (r.src ? ' · ' + esc(r.src) : '') + '</div>' +
+              (r.topic ? '<span class="rd-topic">' + esc(r.topic) + '</span>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+    });
+
+    return html;
   }
 
   /* ================= Профиль ================= */
@@ -344,6 +415,35 @@
 
     attachAdder(el('skill-input'), el('skill-suggest'), 'skill');
     attachAdder(el('hobby-input'), el('hobby-suggest'), 'hobby');
+
+    el('read-kind').innerHTML = X.READING_ORDER.map(function (k) {
+      return '<option value="' + k + '">' + esc(X.READING_KINDS[k].label) + '</option>';
+    }).join('');
+
+    el('read-add').addEventListener('click', addRead);
+    el('read-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') addRead();
+    });
+  }
+
+  function addRead() {
+    var title = el('read-input').value.trim();
+    if (!title) return;
+    S.me.reads = S.me.reads || [];
+    if (S.me.reads.some(function (r) { return X.Skills.norm(r.title) === X.Skills.norm(title); })) {
+      toast('«' + esc(title) + '» уже в списке');
+      return;
+    }
+    S.me.reads.push({
+      kind: el('read-kind').value,
+      title: title,
+      by: '',
+      src: 'моя рекомендация',
+      topic: el('read-topic').value || ''
+    });
+    el('read-input').value = '';
+    renderProfile();
+    saveProfileSoon();
   }
 
   function initialsOf(name) {
@@ -372,6 +472,46 @@
     el('pf-skills-count').textContent = (S.me.skills || []).length + ' шт.';
     renderLevelList(el('pf-skills'), S.me.skills, 'skill');
     renderLevelList(el('pf-hobbies'), S.me.hobbies, 'hobby');
+    renderReads();
+  }
+
+  /** Свой список «читаю и советую» — темы берём из уже заполненных компетенций. */
+  function renderReads() {
+    var reads = S.me.reads = S.me.reads || [];
+    var skills = S.me.skills || [];
+
+    el('read-topic').innerHTML = skills.length
+      ? skills.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>'; }).join('')
+      : '<option value="">сначала добавьте навык</option>';
+    el('pf-reads-count').textContent = reads.length + ' шт.';
+
+    if (!reads.length) {
+      el('pf-reads').innerHTML =
+        '<div class="lvl-hint">Пока пусто. Коллеги увидят, что вы советуете по своим темам, ' +
+        'и не будут отвлекать вопросом «что почитать».</div>';
+      return;
+    }
+
+    el('pf-reads').innerHTML = reads.map(function (r, i) {
+      var meta = X.READING_KINDS[r.kind] || X.READING_KINDS.book;
+      return '<div class="rd rd-editable">' +
+        readIcon(meta) +
+        '<div class="rd-body">' +
+          '<div class="rd-title">' + esc(r.title) + '</div>' +
+          '<div class="rd-by">' + esc(meta.label) + (r.by ? ' · ' + esc(r.by) : '') + '</div>' +
+          (r.topic ? '<span class="rd-topic">' + esc(r.topic) + '</span>' : '') +
+        '</div>' +
+        '<button class="lvl-del" data-rd="' + i + '" aria-label="Удалить">✕</button>' +
+      '</div>';
+    }).join('');
+
+    Array.prototype.forEach.call(el('pf-reads').querySelectorAll('[data-rd]'), function (b) {
+      b.addEventListener('click', function () {
+        reads.splice(+b.dataset.rd, 1);
+        renderProfile();
+        saveProfileSoon();
+      });
+    });
   }
 
   function renderLevelList(box, arr, kind) {

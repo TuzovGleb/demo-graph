@@ -10,12 +10,11 @@
 <body>
 
 <div class="stage">
-  <div class="stage-caption">
-    <div class="stage-logo">Expertum&nbsp;Patronum</div>
-    <div class="stage-sub">прототип ядра · граф валидированной экспертизы Futurecrew</div>
-    <div class="stage-hint">
-      <span class="k">тап</span> по узлу — карточка · <span class="k">колесо</span> — зум · <span class="k">тянуть</span> — сдвиг
-    </div>
+  <div class="stage-hint">
+    <div><span class="k">тап</span> по узлу — карточка</div>
+    <div><span class="k">колесо</span> — зум</div>
+    <div><span class="k">тянуть</span> — сдвиг</div>
+    <div><span class="k">двойной клик</span> — вписать граф</div>
   </div>
 
   <div class="phone">
@@ -182,6 +181,22 @@
               <div class="suggest" id="hobby-suggest" hidden></div>
             </div>
             <div class="lvl-list" id="pf-hobbies"></div>
+          </div>
+
+          <div class="block">
+            <div class="block-head">
+              <h2>Читаю и советую</h2>
+              <span class="block-count" id="pf-reads-count"></span>
+            </div>
+            <div class="rd-add">
+              <input type="text" id="read-input" placeholder="Книга, канал, рассылка…" autocomplete="off">
+              <div class="rd-add-row">
+                <select id="read-kind"></select>
+                <select id="read-topic"></select>
+                <button class="btn btn-ghost" id="read-add">Добавить</button>
+              </div>
+            </div>
+            <div class="rd-list" id="pf-reads"></div>
           </div>
 
           <div class="block block-muted">

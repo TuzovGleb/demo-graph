@@ -132,6 +132,125 @@
     });
   });
 
+  /* ---------- Что люди читают и советуют ----------
+     Из доки: «знаешь, что эксперт Икс крутой, но компостировать ему мозг
+     вопросом что почитать — неуважение. А посмотреть, что он считает
+     полезным, — интересно». Источники привязаны к области навыка. */
+
+  /* Иконки — свои контуры, а не эмодзи: цветные эмодзи есть не в каждой
+     системе, а на показе не должно быть ни одного шанса увидеть квадратик. */
+  X.READING_KINDS = {
+    book: {
+      label: 'Книги', color: '#5b8cff',
+      path: 'M4 5a2 2 0 0 1 2-2h4v18H6a2 2 0 0 1-2-2V5zm10-2h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4V3z'
+    },
+    channel: {
+      label: 'Каналы и подкасты', color: '#b57bff',
+      path: 'M8 5.2v13.6a.6.6 0 0 0 .92.5l10.5-6.8a.6.6 0 0 0 0-1L8.92 4.7A.6.6 0 0 0 8 5.2z'
+    },
+    news: {
+      label: 'Новости и рассылки', color: '#59d6e6',
+      path: 'M3 4h14v16H5.5A2.5 2.5 0 0 1 3 17.5V4zm2.5 2.5v2.2h9V6.5h-9zm0 4.2v1.8h9v-1.8h-9zm0 3.8v1.8h5.5v-1.8H5.5zM19 8.5h2V17a3 3 0 0 1-3 3 3 3 0 0 0 1-2.2V8.5z'
+    },
+    course: {
+      label: 'Курсы', color: '#3ddc97',
+      path: 'M12 3l10 4.8-10 4.8L2 7.8 12 3zm-6 8.1l6 2.9 6-2.9v3.7c0 1.7-2.7 3-6 3s-6-1.3-6-3v-3.7z'
+    },
+    repo: {
+      label: 'Репозитории и доки', color: '#ffd166',
+      path: 'M9.6 4v2H7.4a1 1 0 0 0-1 1v2.3A3 3 0 0 1 5 12a3 3 0 0 1 1.4 2.7V17a1 1 0 0 0 1 1h2.2v2H7.4a3 3 0 0 1-3-3v-2.3a1.4 1.4 0 0 0-1.4-1.3v-2.8a1.4 1.4 0 0 0 1.4-1.3V7a3 3 0 0 1 3-3h2.2zm4.8 0h2.2a3 3 0 0 1 3 3v2.3A1.4 1.4 0 0 0 21 10.6v2.8a1.4 1.4 0 0 0-1.4 1.3V17a3 3 0 0 1-3 3h-2.2v-2h2.2a1 1 0 0 0 1-1v-2.3A3 3 0 0 1 19 12a3 3 0 0 1-1.4-2.7V7a1 1 0 0 0-1-1h-2.2V4z'
+    }
+  };
+  X.READING_ORDER = ['book', 'channel', 'news', 'course', 'repo'];
+
+  X.READING = {
+    backend: [
+      { kind:'book',    title:'Designing Data-Intensive Applications', by:'Мартин Клеппман', src:'Литрес' },
+      { kind:'book',    title:'Чистая архитектура',            by:'Роберт Мартин',    src:'Литрес' },
+      { kind:'book',    title:'Совершенный код',               by:'Стив Макконнелл',  src:'Литрес' },
+      { kind:'channel', title:'ByteByteGo',                    by:'системный дизайн', src:'YouTube' },
+      { kind:'news',    title:'Postgres Weekly',               by:'еженедельно',      src:'рассылка' },
+      { kind:'course',  title:'MIT 6.824 Distributed Systems', by:'открытый курс',    src:'MIT' },
+      { kind:'repo',    title:'awesome-scalability',           by:'подборка разборов',src:'GitHub' }
+    ],
+    infra: [
+      { kind:'book',    title:'Site Reliability Engineering',  by:'Google',           src:'бесплатно онлайн' },
+      { kind:'book',    title:'Kubernetes в действии',         by:'Марко Лукша',      src:'Литрес' },
+      { kind:'news',    title:'SRE Weekly',                    by:'еженедельно',      src:'рассылка' },
+      { kind:'news',    title:'Last Week in Kubernetes Development', by:'еженедельно', src:'рассылка' },
+      { kind:'channel', title:'Kubernetes Podcast',            by:'от Google',        src:'подкаст' },
+      { kind:'repo',    title:'Kubernetes Docs',               by:'официальная документация', src:'kubernetes.io' }
+    ],
+    ai: [
+      { kind:'book',    title:'Hands-On Machine Learning',     by:'Орельен Жерон',    src:'Литрес' },
+      { kind:'book',    title:'Deep Learning',                 by:'Гудфеллоу, Бенджио, Курвилль', src:'бесплатно онлайн' },
+      { kind:'book',    title:'Speech and Language Processing',by:'Журафски, Мартин', src:'бесплатно онлайн' },
+      { kind:'channel', title:'Сиолошная',                     by:'разборы статей',   src:'Telegram' },
+      { kind:'channel', title:'эйай ньюз',                     by:'что вышло за неделю', src:'Telegram' },
+      { kind:'news',    title:'The Batch',                     by:'DeepLearning.AI',  src:'рассылка' },
+      { kind:'news',    title:'Import AI',                     by:'Джек Кларк',       src:'рассылка' },
+      { kind:'course',  title:'Practical Deep Learning',       by:'fast.ai',          src:'бесплатно' },
+      { kind:'repo',    title:'huggingface/transformers',      by:'модели и примеры', src:'GitHub' }
+    ],
+    data: [
+      { kind:'book',    title:'Trustworthy Online Controlled Experiments', by:'Кохави, Тан, Сюй', src:'Литрес' },
+      { kind:'book',    title:'Storytelling with Data',        by:'Коул Нафлик',      src:'Литрес' },
+      { kind:'book',    title:'Statistics Done Wrong',         by:'Алекс Райнхарт',   src:'Литрес' },
+      { kind:'channel', title:'StatQuest',                     by:'статистика на пальцах', src:'YouTube' },
+      { kind:'news',    title:'Data Elixir',                   by:'еженедельно',      src:'рассылка' },
+      { kind:'course',  title:'Statistical Learning',          by:'Stanford Online',  src:'бесплатно' }
+    ],
+    sec: [
+      { kind:'book',    title:'Прикладная криптография',       by:'Брюс Шнайер',      src:'Литрес' },
+      { kind:'book',    title:'Serious Cryptography',          by:'Жан-Филипп Омассон', src:'Литрес' },
+      { kind:'book',    title:'The Web Application Hacker’s Handbook', by:'Штуттард, Пинто', src:'Литрес' },
+      { kind:'channel', title:'LiveOverflow',                  by:'разборы уязвимостей', src:'YouTube' },
+      { kind:'news',    title:'tl;dr sec',                     by:'Клинт Гиблер',     src:'рассылка' },
+      { kind:'news',    title:'Krebs on Security',             by:'Брайан Кребс',     src:'блог' },
+      { kind:'course',  title:'Cryptography I',                by:'Дэн Бонэ, Stanford', src:'Coursera' },
+      { kind:'repo',    title:'OWASP Cheat Sheet Series',      by:'практические памятки', src:'GitHub' }
+    ],
+    mobile: [
+      { kind:'book',    title:'Advanced Swift',                by:'objc.io',          src:'objc.io' },
+      { kind:'book',    title:'Kotlin in Action',              by:'Жемеров, Исакова', src:'Литрес' },
+      { kind:'news',    title:'iOS Dev Weekly',                by:'Дэйв Веррил',      src:'рассылка' },
+      { kind:'news',    title:'Android Weekly',                by:'еженедельно',      src:'рассылка' },
+      { kind:'channel', title:'Point-Free',                    by:'функциональный Swift', src:'видео' },
+      { kind:'repo',    title:'Swift Evolution',               by:'куда движется язык', src:'GitHub' }
+    ],
+    frontend: [
+      { kind:'book',    title:'You Don’t Know JS',        by:'Кайл Симпсон',     src:'бесплатно на GitHub' },
+      { kind:'book',    title:'Refactoring UI',                by:'Вазерс, Шоджер',   src:'refactoringui.com' },
+      { kind:'channel', title:'Fireship',                      by:'коротко о новом',  src:'YouTube' },
+      { kind:'news',    title:'JavaScript Weekly',             by:'еженедельно',      src:'рассылка' },
+      { kind:'news',    title:'Frontend Focus',                by:'еженедельно',      src:'рассылка' },
+      { kind:'repo',    title:'MDN Web Docs',                  by:'справочник',       src:'developer.mozilla.org' }
+    ],
+    design: [
+      { kind:'book',    title:'Дизайн привычных вещей',        by:'Дональд Норман',   src:'Литрес' },
+      { kind:'book',    title:'Об интерфейсе',                 by:'Алан Купер',       src:'Литрес' },
+      { kind:'book',    title:'Универсальные принципы дизайна',by:'Лидвелл, Холден',  src:'Литрес' },
+      { kind:'channel', title:'Nielsen Norman Group',          by:'исследования UX',  src:'YouTube' },
+      { kind:'news',    title:'Sidebar',                       by:'5 ссылок в день',  src:'рассылка' },
+      { kind:'repo',    title:'Material Design Guidelines',    by:'Google',           src:'m3.material.io' }
+    ],
+    product: [
+      { kind:'book',    title:'Вдохновлённые',                 by:'Марти Кейган',     src:'Литрес' },
+      { kind:'book',    title:'Спроси маму',                   by:'Роб Фицпатрик',    src:'Литрес' },
+      { kind:'book',    title:'Lean Analytics',                by:'Кроль, Ёсковиц',   src:'Литрес' },
+      { kind:'channel', title:'Lenny’s Podcast',          by:'интервью с продактами', src:'подкаст' },
+      { kind:'news',    title:'Lenny’s Newsletter',       by:'еженедельно',      src:'рассылка' },
+      { kind:'course',  title:'Reforge: Product Strategy',     by:'платно',           src:'Reforge' }
+    ],
+    media: [
+      { kind:'book',    title:'История на миллион долларов',   by:'Роберт Макки',     src:'Литрес' },
+      { kind:'book',    title:'Спасите котика!',               by:'Блейк Снайдер',    src:'Литрес' },
+      { kind:'channel', title:'Every Frame a Painting',        by:'разборы монтажа',  src:'YouTube' },
+      { kind:'news',    title:'No Film School',                by:'производство',     src:'блог' },
+      { kind:'repo',    title:'Fountain',                      by:'формат сценария',  src:'fountain.io' }
+    ]
+  };
+
   /* ---------- Хобби ---------- */
 
   X.HOBBIES = [

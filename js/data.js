@@ -113,6 +113,7 @@
         products: [],
         skills: [],
         hobbies: [],
+        reads: [],
         status: 'work',
         motto: '',
         hometown: '',
@@ -206,6 +207,11 @@
     /* --- Досев сценария демо --- */
     plantCryptoScenario(people, rng);
 
+    /* --- Что читают ---
+       Строго после досева: у героя сценария навыки меняются, а список
+       читаемого должен опираться на итоговые сильнейшие темы. */
+    people.forEach(function (p) { p.reads = pickReading(p, rng); });
+
     /* --- Производные величины --- */
     people.forEach(recompute);
 
@@ -264,6 +270,38 @@
       if (spec.role) p.role = spec.role;
       p.skills.sort(function (a, b) { return b.level - a.level; });
     });
+  }
+
+  /**
+   * Что человек читает и советует по своим темам.
+   * Навыки отсортированы по убыванию уровня, поэтому источник достаётся
+   * самому сильному навыку, который его «притянул»: курс по криптографии
+   * подписан «Криптография», а не соседним навыком из той же области.
+   */
+  function pickReading(p, rng) {
+    var pool = [], seen = {};
+    p.skills.slice(0, 3).forEach(function (s) {
+      (X.READING[s.group] || []).forEach(function (it) {
+        if (seen[it.title]) return;
+        seen[it.title] = true;
+        pool.push({ kind: it.kind, title: it.title, by: it.by, src: it.src, topic: s.name });
+      });
+    });
+    if (!pool.length) return [];
+
+    // хотя бы одна книга: без книг список выглядит куцым именно там,
+    // где карточка эксперта — главный экран демо
+    var books = pool.filter(function (r) { return r.kind === 'book'; });
+    var picked = books.length ? rng.sample(books, rng.int(1, 2)) : [];
+    var taken = {};
+    picked.forEach(function (r) { taken[r.title] = true; });
+
+    var want = rng.int(4, 6) - picked.length;
+    if (want > 0) {
+      rng.sample(pool.filter(function (r) { return !taken[r.title]; }), want)
+         .forEach(function (r) { picked.push(r); });
+    }
+    return picked;
   }
 
   /* ---------- Производные метрики ---------- */
